@@ -23,3 +23,6 @@ Thumbs.db
 # Speckit workflow working files
 .claude/
 specs/
+
+# Nix build outputs
+result

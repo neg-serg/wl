@@ -74,8 +74,14 @@ cargo test --workspace
 ```
 
 The daemon crate needs `pkg-config`, `libwayland-client` and `glslc` (shaders are
-compiled by `daemon/build.rs`). On NixOS the environment is not inherited, so
-point the build and the test binaries at the store paths explicitly:
+compiled by `daemon/build.rs`). A flake dev shell provides all of them:
+
+```sh
+nix develop
+```
+
+Outside the flake the environment is not inherited either, so point the build
+and the test binaries at the store paths explicitly:
 
 ```sh
 export PKG_CONFIG_PATH="<wayland-dev>/lib/pkgconfig:<vulkan-loader-dev>/lib/pkgconfig:<libffi-dev>/lib/pkgconfig"
@@ -91,6 +97,22 @@ ignored by default because it needs a live Wayland session and a Vulkan device:
 cargo test -p wl-daemon gif_atlas_tiles -- --ignored --nocapture
 ```
 
+
+## Nix
+
+The repository is its own flake. The trantor host (`/etc/nixos`) consumes
+`package.nix` through `final.callPackage` against its own package set, so the
+daemon builds against the nixpkgs the running system uses.
+
+```sh
+nix build .#default       # wl and wl-daemon
+nix build .#wl-switcher   # the Vicinae extension from vicinae/wl-switcher
+nix flake check           # builds the package and checks the CLI surface
+```
+
+The Vicinae extension lives in `vicinae/`: `package.json` declares the two
+commands (`wpgrid`, `wprandom`) and their preferences, and the `.js` files drive
+`wl img` through the CLI.
 ## Troubleshooting
 
 The daemon logs at `info` by default; with systemd those lines go to
